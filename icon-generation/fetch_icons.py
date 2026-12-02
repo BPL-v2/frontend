@@ -3,6 +3,8 @@ from typing import Optional, TypedDict
 from urllib import request
 import urllib.parse
 import json
+import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from build_images import generate_flask_image, generate_gem_image
 
 
@@ -44,6 +46,27 @@ def get_base_name(gem) -> Optional[str]:
 
 
 GEMS_TS_FILE = "src/utils/gems.ts"
+MAX_WORKERS = int(os.environ.get("FETCH_ICONS_WORKERS", "32"))
+
+
+def atomic_write(path: str, data: bytes):
+    # Items can share an output name (e.g. unique variants), so write to a
+    # temp file and rename to avoid two threads interleaving into one file.
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".part")
+    with os.fdopen(fd, "wb") as file:
+        file.write(data)
+    os.replace(tmp, path)
+
+
+def atomic_save_image(img, path: str):
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".webp")
+    os.close(fd)
+    img.save(tmp)
+    os.replace(tmp, path)
+
+
+def is_excluded(name: str) -> bool:
+    return "[DNT" in name or "DO NOT USE" in name or "UNUSED" in name
 ALL_GEM_INFO: dict[str, list[dict]] = {}
 
 
@@ -105,14 +128,12 @@ def get_gem_dict(version: str) -> dict[str, list[Gem]]:
 
 
 def download():
+    jobs = []
     for version in ["poe1", "poe2"]:
         gems = get_gem_dict(version)
-        if not os.path.exists(f"public/assets/{version}/items/uniques"):
-            os.makedirs(f"public/assets/{version}/items/uniques")
-        if not os.path.exists(f"public/assets/{version}/items/basetypes"):
-            os.makedirs(f"public/assets/{version}/items/basetypes")
-        if not os.path.exists(f"icon-generation/temp/{version}"):
-            os.makedirs(f"icon-generation/temp/{version}")
+        os.makedirs(f"public/assets/{version}/items/uniques", exist_ok=True)
+        os.makedirs(f"public/assets/{version}/items/basetypes", exist_ok=True)
+        os.makedirs(f"icon-generation/temp/{version}", exist_ok=True)
 
         baseUrl = "https://repoe-fork.github.io/"
         if version == "poe2":
@@ -127,14 +148,23 @@ def download():
         uniques: ItemDict = json.loads(response.read())
 
         for unique in uniques.values():
-            if "[DNT" in unique["name"] or "DO NOT USE" in unique["name"] or "UNUSED" in unique["name"]:
-                continue
-            save_image(
-                unique, f"public/assets/{version}/items/uniques", baseUrl, {})
+            if not is_excluded(unique["name"]):
+                jobs.append((unique, f"public/assets/{version}/items/uniques", baseUrl, {}))
         for base in base_items.values():
-            if "[DNT" in base["name"] or "DO NOT USE" in base["name"] or "UNUSED" in base["name"]:
-                continue
-            save_image(base, f"public/assets/{version}/items/basetypes", baseUrl, gems if version == "poe1" else {})
+            if not is_excluded(base["name"]):
+                jobs.append((base, f"public/assets/{version}/items/basetypes", baseUrl,
+                             gems if version == "poe1" else {}))
+
+    print(f"processing {len(jobs)} items with {MAX_WORKERS} workers")
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        futures = [pool.submit(save_image, *job) for job in jobs]
+        for done, future in enumerate(as_completed(futures), 1):
+            try:
+                future.result()
+            except Exception as e:
+                print("item failed:", e)
+            if done % 1000 == 0:
+                print(f"{done}/{len(jobs)} done")
     write_gems_ts(ALL_GEM_INFO)
 
 
@@ -168,8 +198,7 @@ def save_gem_image(base_name, gems: list[Gem], path: str, url: str):
     if not os.path.isfile(temp_path):
         try:
             response = request.urlopen(url)
-            with open(temp_path, "wb") as file:
-                file.write(response.read())
+            atomic_write(temp_path, response.read())
         except Exception as e:
             print("could not download", url)
             print(e)
@@ -181,7 +210,7 @@ def save_gem_image(base_name, gems: list[Gem], path: str, url: str):
                 discriminator = "alt_z"
             img = generate_gem_image(
                 temp_path, gem["color"], discriminator)
-            img.save(os.path.join(path, encode(gem["display_name"]) + ".webp"))
+            atomic_save_image(img, os.path.join(path, encode(gem["display_name"]) + ".webp"))
         except Exception as e:
             print("could not save", e)
 
@@ -200,13 +229,12 @@ def save_flask_image(item: Item, path: str, baseUrl: str):
         url = baseUrl + item_path
         try:
             response = request.urlopen(url)
-            with open(temp_path, "wb") as file:
-                file.write(response.read())
+            atomic_write(temp_path, response.read())
         except Exception as e:
             print("could not download", url)
             print(e)
             return
-    generate_flask_image(temp_path, game_version, rarity).save(full_path)
+    atomic_save_image(generate_flask_image(temp_path, game_version, rarity), full_path)
 
 
 def save_image(item: Item, path: str, baseUrl: str, gems: dict[str, list[Gem]]):
@@ -228,8 +256,7 @@ def save_image(item: Item, path: str, baseUrl: str, gems: dict[str, list[Gem]]):
     url = baseUrl + item_path
     try:
         response = request.urlopen(url)
-        with open(full_path, "wb") as file:
-            file.write(response.read())
+        atomic_write(full_path, response.read())
     except Exception as e:
         print("could not download", url)
 

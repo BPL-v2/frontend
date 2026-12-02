@@ -158,6 +158,12 @@ export const gems = {
       "color": "b"
     },
     {
+      "name": "Arcane Link",
+      "is_support": false,
+      "is_transfigured": false,
+      "color": "b"
+    },
+    {
       "name": "Arcane Surge Support",
       "is_support": true,
       "is_transfigured": false,
@@ -1118,6 +1124,12 @@ export const gems = {
       "color": "r"
     },
     {
+      "name": "Constriction Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Contagion",
       "is_support": false,
       "is_transfigured": false,
@@ -1364,6 +1376,12 @@ export const gems = {
       "color": "b"
     },
     {
+      "name": "Destitution Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Destructive Link",
       "is_support": false,
       "is_transfigured": false,
@@ -1412,6 +1430,12 @@ export const gems = {
       "color": "r"
     },
     {
+      "name": "Diminishment Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Discharge",
       "is_support": false,
       "is_transfigured": false,
@@ -1428,6 +1452,12 @@ export const gems = {
       "is_support": false,
       "is_transfigured": false,
       "color": "b"
+    },
+    {
+      "name": "Disempower Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
     },
     {
       "name": "Divine Blast",
@@ -1650,6 +1680,12 @@ export const gems = {
       "is_support": true,
       "is_transfigured": false,
       "color": "r"
+    },
+    {
+      "name": "Encumbrance Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
     },
     {
       "name": "Endurance Charge on Melee Stun Support",
@@ -1901,6 +1937,12 @@ export const gems = {
       "name": "Fireball",
       "is_support": false,
       "is_transfigured": false,
+      "color": "b"
+    },
+    {
+      "name": "Fireball of Radiation",
+      "is_support": false,
+      "is_transfigured": true,
       "color": "b"
     },
     {
@@ -2702,6 +2744,12 @@ export const gems = {
       "color": "b"
     },
     {
+      "name": "Impotence Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Incinerate",
       "is_support": false,
       "is_transfigured": false,
@@ -2966,6 +3014,12 @@ export const gems = {
       "color": "g"
     },
     {
+      "name": "Lethargy Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Life Gain on Hit Support",
       "is_support": true,
       "is_transfigured": false,
@@ -3152,6 +3206,12 @@ export const gems = {
       "color": "b"
     },
     {
+      "name": "Mediocrity Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Melee Physical Damage Support",
       "is_support": true,
       "is_transfigured": false,
@@ -3272,6 +3332,12 @@ export const gems = {
       "color": "g"
     },
     {
+      "name": "Nullification Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Orb of Storms",
       "is_support": false,
       "is_transfigured": false,
@@ -3368,6 +3434,12 @@ export const gems = {
       "color": "b"
     },
     {
+      "name": "Penance Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
       "name": "Perforate",
       "is_support": false,
       "is_transfigured": false,
@@ -3454,6 +3526,12 @@ export const gems = {
     {
       "name": "Portal",
       "is_support": false,
+      "is_transfigured": false,
+      "color": "w"
+    },
+    {
+      "name": "Poverty Support",
+      "is_support": true,
       "is_transfigured": false,
       "color": "w"
     },
@@ -4494,6 +4572,12 @@ export const gems = {
       "is_support": false,
       "is_transfigured": false,
       "color": "r"
+    },
+    {
+      "name": "Taxation Support",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "w"
     },
     {
       "name": "Tectonic Slam",
