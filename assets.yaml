@@ -1,6 +1,12 @@
 # Generated assets, maintained by https://github.com/BPL-v2/assetgen.
-# .github/workflows/assets.yaml regenerates these daily and opens a PR when upstream data changed.
-# Each target owns its out directory: don't hand-edit files there, they get overwritten or deleted.
+# .github/workflows/assets.yaml regenerates these daily and opens a PR when upstream data changed;
+# scripts/sync-assets.sh does the same locally (needs Docker).
+# Each target only writes its own subdirectories of out (trees: poe1/trees, poe2/trees). Don't
+# hand-edit files there, they get overwritten or deleted.
+
+# assetgen release used by the workflow and the script. Bump to upgrade.
+version: v0.2.0
+
 targets:
   trees:
-    out: public/assets/trees
+    out: public/assets

@@ -178,11 +178,11 @@ export default function Tree({
   }>({ x: 0, y: 0 });
   const activeTreeRef = useRef<HTMLDivElement>(null);
   const { data: svg } = useFile<string>(
-    `/assets/trees/svg/${type}/${version}.svg`,
+    `/assets/poe1/trees/svg/${type}/${version}.svg`,
     "text",
   );
   const { data: json } = useFile<CompactTree>(
-    `/assets/trees/json/${type}/${version}.json`,
+    `/assets/poe1/trees/json/${type}/${version}.json`,
   );
   const bloodline = Object.entries(json?.nodes || {})
     .filter(

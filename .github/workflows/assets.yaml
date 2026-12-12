@@ -7,9 +7,8 @@ on:
 
 jobs:
   sync:
-    uses: BPL-v2/assetgen/.github/workflows/sync.yml@v0.1.0
-    with:
-      version: v0.1.0
+    # The assetgen version itself is pinned in assets.yaml.
+    uses: BPL-v2/assetgen/.github/workflows/sync.yml@main
     permissions:
       contents: write
       pull-requests: write

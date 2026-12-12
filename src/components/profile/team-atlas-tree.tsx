@@ -47,7 +47,7 @@ export function TeamAtlasTree() {
     string[]
   >([]);
   const { data: json } = useFile<CompactTree>(
-    `/assets/trees/json/atlas/${currentEvent.patch}.json`,
+    `/assets/poe1/trees/json/atlas/${currentEvent.patch}.json`,
   );
   const leagueNodes = Object.entries(json?.nodes || {})
     .filter(([_id, node]) => node.isMastery)

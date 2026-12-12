@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "fallow": "fallow",
     "generate-client": "orval",
+    "sync-assets": "sh scripts/sync-assets.sh",
     "update": "npm-check-updates --reject '/typescript/' -u && npm install"
   },
   "dependencies": {
