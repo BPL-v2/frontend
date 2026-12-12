@@ -1,0 +1,6 @@
+# Generated assets, maintained by https://github.com/BPL-v2/assetgen.
+# .github/workflows/assets.yaml regenerates these daily and opens a PR when upstream data changed.
+# Each target owns its out directory: don't hand-edit files there, they get overwritten or deleted.
+targets:
+  trees:
+    out: public/assets/trees
