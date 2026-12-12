@@ -22,7 +22,6 @@ dist-ssr
 *.sw?
 .venv
 .env
-icon-generation/temp
 */__pycache__
 swagger-codegen*
 tsconfig.tsbuildinfo

@@ -1,5 +1,0 @@
-requests
-matplotlib
-numpy
-pillow
-beautifulsoup4

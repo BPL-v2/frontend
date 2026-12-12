@@ -3,7 +3,6 @@ dist
 .git
 Dockerfile
 .dockerignore
-icon-generation
 .github
 .env
 .venv
