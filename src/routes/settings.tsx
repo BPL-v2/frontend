@@ -130,7 +130,7 @@ function SettingsPage() {
               event.
             </p>
           </div>
-          <div className="mt-4 mb-4 flex flex-wrap justify-items-center gap-4">
+          <div className="mt-4 mb-4 flex flex-wrap gap-4">
             <OauthCard
               title="Path of Exile"
               provider="poe"

@@ -51,10 +51,16 @@ export function OauthCard({
     );
   }
 
+  // Cards share a row and grow to fill it; when they wrap, the cards on the
+  // new row stretch across the full width.
+  const flexItem = "min-w-0 flex-1 basis-80";
+  const wrapped = required && !accountName;
+
   const card = (
     <div
       className={twMerge(
-        "card max-w-110 border-2 border-base-300 bg-gradient-to-t from-base-300 to-base-200 shadow-xl",
+        "card h-full border-2 border-base-300 bg-gradient-to-t from-base-300 to-base-200 shadow-xl",
+        wrapped ? "" : flexItem,
         required ? "border-error" : "",
         accountName ? "border-success" : "",
       )}
@@ -76,19 +82,19 @@ export function OauthCard({
         {connectionButton}
       </div>
       <div className="card-body">
-        <div className="grid grid-cols-2 gap-8 text-left text-lg">
+        <div className="grid grid-cols-[minmax(0,12rem)_1fr] items-center gap-8 text-left text-lg">
           <div className={!accountName ? "grayscale" : ""}>{logo}</div>
           <p>{description}</p>
         </div>
       </div>
     </div>
   );
-  if (!required || accountName) {
+  if (!wrapped) {
     return card;
   }
   return (
     <div
-      className="tooltip tooltip-error"
+      className={twMerge("tooltip tooltip-error", flexItem)}
       data-tip="Connect your account to participate in the event"
     >
       {card}
