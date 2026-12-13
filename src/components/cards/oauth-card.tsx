@@ -59,8 +59,10 @@ export function OauthCard({
   const card = (
     <div
       className={twMerge(
-        "card h-full border-2 border-base-300 bg-gradient-to-t from-base-300 to-base-200 shadow-xl",
-        wrapped ? "" : flexItem,
+        "card border-2 border-base-300 bg-gradient-to-t from-base-300 to-base-200 shadow-xl",
+        // A set height on a flex item turns off align-items: stretch, so only
+        // the card inside the tooltip wrapper fills its parent's height.
+        wrapped ? "h-full" : flexItem,
         required ? "border-error" : "",
         accountName ? "border-success" : "",
       )}
