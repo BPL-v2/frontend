@@ -8119,7 +8119,7 @@ export const gems = {
       "name": "Exsanguinate",
       "is_support": false,
       "is_transfigured": false,
-      "color": "b"
+      "color": "w"
     },
     {
       "name": "Extraction",
