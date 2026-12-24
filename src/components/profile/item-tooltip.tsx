@@ -10,7 +10,7 @@ type Props = {
 
 export function ItemTooltip({ item, itemX, itemY }: Props) {
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const maxWidth = Math.min(window.innerWidth - 40, 400);
+  const maxWidth = Math.min(document.documentElement.clientWidth - 40, 400);
   const [position, setPosition] = useState<{ left: number; top: number }>({
     left: itemX ?? 0,
     top: (itemY || 0) > 10 ? (itemY ?? 10) : 10,
@@ -19,15 +19,21 @@ export function ItemTooltip({ item, itemX, itemY }: Props) {
   useLayoutEffect(() => {
     if (!tooltipRef.current || itemX === undefined) return;
     const el = tooltipRef.current;
-    let top = (itemY || 0) > 10 ? (itemY ?? 10) : 10;
-    let left = itemX;
-    const rect = el.getBoundingClientRect();
-    if (window.innerHeight < rect.bottom) {
-      top = window.innerHeight - el.offsetHeight - 10;
-    }
-    if (window.innerWidth < rect.right) {
-      left = window.innerWidth - el.offsetWidth - 30;
-    }
+    // Wanted: right of the hovered item. If it doesn't fit there, center it horizontally (on phones
+    // it is nearly as wide as the screen). This must use the tooltip's size, not its on-screen rect:
+    // that is still at the previous item's position.
+    const margin = 10;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight;
+    const width = el.offsetWidth;
+    const left =
+      itemX + width + margin <= viewportWidth
+        ? itemX
+        : Math.max(margin, (viewportWidth - width) / 2);
+    const top = Math.max(
+      margin,
+      Math.min(itemY ?? margin, viewportHeight - el.offsetHeight - margin),
+    );
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPosition({ left, top });
   }, [itemX, itemY, item?.id]);
