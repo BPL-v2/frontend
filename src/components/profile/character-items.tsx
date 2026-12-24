@@ -1,7 +1,5 @@
 import { Item, PathOfBuilding } from "@utils/pob";
 import { ItemDisplay } from "@components/profile/item-display";
-import { ItemTooltip } from "@components/profile/item-tooltip";
-import { useState } from "react";
 import { GameVersion } from "@api/generated/models/gameVersion";
 
 export function CharacterItems({
@@ -11,24 +9,6 @@ export function CharacterItems({
   pob: PathOfBuilding;
   gameVersion: GameVersion;
 }) {
-  const [selectedItemId, setSelectedItemId] = useState<
-    string | number | undefined
-  >();
-  const [itemPosition, setItemPosition] = useState<{
-    x: number;
-    y: number;
-  }>();
-
-  // Derive selected item from current pob data to stay in sync when pob changes
-  const selectedItem =
-    selectedItemId != null
-      ? pob.items.find((item) => item.id === selectedItemId)
-      : undefined;
-
-  const setSelectedItem = (item: Item | undefined) => {
-    setSelectedItemId(item?.id);
-  };
-
   const equipmentSlots = [
     "Helmet",
     "Body Armour",
@@ -78,21 +58,12 @@ export function CharacterItems({
         item={item}
         slot={slot}
         gameVersion={gameVersion}
-        selectionSetter={setSelectedItem}
-        setMousePosition={setItemPosition}
       />
     );
   }
 
   return (
     <div className="flex w-full justify-center rounded-box bg-base-300 p-4 select-none lg:w-[40%] lg:p-8">
-      {selectedItem && (
-        <ItemTooltip
-          item={selectedItem}
-          itemX={itemPosition?.x}
-          itemY={itemPosition?.y}
-        />
-      )}
       <div className="inventory m-auto mt-0 gap-1 md:gap-2">
         {Object.entries(equipment).map(toItemdisplay)}
         <div className="flasks">

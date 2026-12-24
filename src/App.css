@@ -488,3 +488,27 @@ html {
   fill: var(--color-highlight);
   r: 70;
 }
+
+/* Item tooltip (components/profile/item-tooltip.tsx): a popover, so it lives in the top layer.
+   Without anchor positioning, and on phones, it keeps the popover's default: centered on screen. */
+.item-tooltip {
+  /* Tailwind's reset sets margin: 0, which undoes the popover's centering */
+  margin: auto;
+  width: min(400px, calc(100vw - 40px));
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+}
+@supports (position-area: right) {
+  @media (min-width: 768px) {
+    .item-tooltip {
+      inset: auto;
+      margin: 0 10px;
+      /* right of the item (left if there's no room), vertically centered on it; the browser
+         shifts it up or down to keep it on screen */
+      position-area: right span-all;
+      align-self: anchor-center;
+      position-try-fallbacks: flip-inline;
+    }
+  }
+}

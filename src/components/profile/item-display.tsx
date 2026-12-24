@@ -1,15 +1,14 @@
 import { GameVersion } from "@api";
 import { encode } from "@mytypes/scoring-objective";
 import { Item, Rarity } from "@utils/pob";
-import { useRef } from "react";
+import { ItemTooltip } from "@components/profile/item-tooltip";
+import { useId, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 type ItemDisplayProps = {
   item?: Item;
   slot: string | null;
   gameVersion: GameVersion;
-  selectionSetter: (item?: Item) => void;
-  setMousePosition: (pos?: { x: number; y: number }) => void;
 };
 function getLink(item: Item, gameVersion: GameVersion) {
   let link = `/assets/${gameVersion}/items/`;
@@ -26,27 +25,13 @@ export function ItemDisplay({
   item,
   gameVersion,
   slot,
-  selectionSetter,
-  setMousePosition,
 }: ItemDisplayProps) {
-  const itemRef = useRef<HTMLImageElement>(null);
+  const [hovered, setHovered] = useState(false);
+  // useId() contains characters that aren't allowed in a CSS name
+  const anchor = "--item-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   if (!slot) {
     slot = item?.slot || "Unknown";
   }
-  const handleMouseEnter = () => {
-    if (!item || !itemRef.current) return;
-    selectionSetter(item);
-    const rect = itemRef.current.getBoundingClientRect();
-    setMousePosition({
-      x: rect.right + 10,
-      y: rect.top,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    selectionSetter(undefined);
-    setMousePosition(undefined);
-  };
   if (!item && slot === "Ring 3") {
     return;
   }
@@ -61,10 +46,9 @@ export function ItemDisplay({
         item?.modsChangedFromLastSnapshot && "outline outline-info",
         item?.changedFromLastSnapshot && "outline outline-success",
       )}
-      ref={itemRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onMouseOver={handleMouseEnter}
+      style={{ anchorName: anchor }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {item && (
         <img
@@ -73,6 +57,7 @@ export function ItemDisplay({
           alt={item?.name}
         />
       )}
+      {item && hovered && <ItemTooltip item={item} anchor={anchor} />}
     </div>
   );
 }

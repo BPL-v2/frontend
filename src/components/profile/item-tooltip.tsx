@@ -1,44 +1,29 @@
 import { Item, Rarity } from "@utils/pob";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 
 type Props = {
-  item?: Item;
-  itemX?: number;
-  itemY?: number;
+  item: Item;
+  /** CSS anchor name (`--…`) of the element the tooltip belongs to. */
+  anchor: string;
 };
 
-export function ItemTooltip({ item, itemX, itemY }: Props) {
+/**
+ * A native popover in the top layer, placed next to its anchor with CSS anchor positioning
+ * (`.item-tooltip` in App.css). The browser keeps it on screen; on phones, and in browsers
+ * without anchor positioning, it is centered on the screen instead.
+ */
+export function ItemTooltip({ item, anchor }: Props) {
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const maxWidth = Math.min(document.documentElement.clientWidth - 40, 400);
-  const [position, setPosition] = useState<{ left: number; top: number }>({
-    left: itemX ?? 0,
-    top: (itemY || 0) > 10 ? (itemY ?? 10) : 10,
-  });
 
   useLayoutEffect(() => {
-    if (!tooltipRef.current || itemX === undefined) return;
     const el = tooltipRef.current;
-    // Wanted: right of the hovered item. If it doesn't fit there, center it horizontally (on phones
-    // it is nearly as wide as the screen). This must use the tooltip's size, not its on-screen rect:
-    // that is still at the previous item's position.
-    const margin = 10;
-    const viewportWidth = document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight;
-    const width = el.offsetWidth;
-    const left =
-      itemX + width + margin <= viewportWidth
-        ? itemX
-        : Math.max(margin, (viewportWidth - width) / 2);
-    const top = Math.max(
-      margin,
-      Math.min(itemY ?? margin, viewportHeight - el.offsetHeight - margin),
-    );
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPosition({ left, top });
-  }, [itemX, itemY, item?.id]);
-
-  if (!item) return null;
+    if (!el?.showPopover) return;
+    el.showPopover();
+    return () => {
+      if (el.isConnected && el.matches(":popover-open")) el.hidePopover();
+    };
+  }, []);
 
   let headerColor = "";
   let borderColor = "";
@@ -63,18 +48,13 @@ export function ItemTooltip({ item, itemX, itemY }: Props) {
   return (
     <div
       ref={tooltipRef}
+      popover="manual"
       className={twMerge(
-        "pointer-events-none fixed z-30 text-xs md:text-base",
+        "item-tooltip pointer-events-none text-xs text-base-content md:text-base",
         "gap flex flex-col rounded-lg border-2 bg-base-100/80 text-center shadow-lg md:bg-base-100/90",
-        position.left != 0 && position.top != 0 ? "block" : "hidden",
         borderColor,
       )}
-      style={{
-        left: `${position.left}px`,
-        top: `${position.top}px`,
-        width: maxWidth,
-        maxHeight: "90vh",
-      }}
+      style={{ positionAnchor: anchor }}
     >
       <div
         className={twMerge(
