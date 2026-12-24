@@ -11452,6 +11452,12 @@ export const gems = {
       "color": "w"
     },
     {
+      "name": "Scattered Fragments",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "g"
+    },
+    {
       "name": "Scavenged Plating",
       "is_support": false,
       "is_transfigured": false,
@@ -12596,6 +12602,12 @@ export const gems = {
       "is_support": false,
       "is_transfigured": false,
       "color": "w"
+    },
+    {
+      "name": "Toxic Residue",
+      "is_support": true,
+      "is_transfigured": false,
+      "color": "g"
     },
     {
       "name": "Trail of Caltrops",
