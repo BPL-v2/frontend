@@ -1,5 +1,6 @@
 import { GameVersion, ItemField, TeamSheetEntryUpdate } from "@api";
-import { customFetch, HttpError } from "@api/fetcher";
+import { HttpError } from "@api/fetcher";
+import { importPoBFromShareLinkBase } from "@api/generated/items/items";
 import {
   useCreateItemWish,
   useDeleteItemWish,
@@ -243,14 +244,16 @@ function RouteComponent() {
   // Gems of the last detected build: saving a new main skill must not delete
   // their wishes.
   const detectedGems = useRef<string[]>([]);
-  // Only the slice of a decoded PoB build the item-set picker actually
-  // needs - not the full PathOfBuilding (raw export string, skill tree,
-  // passive nodes, ...), which would otherwise sit in state for as long as
-  // the picker stays open. The picker is open exactly when this is set.
-  const [pendingItems, setPendingItems] = useState<Pick<
-    PathOfBuilding,
-    "items" | "itemSets"
-  > | null>(null);
+  // A detected build waiting for the item-set picker: nothing is applied
+  // until the user picks the set(s), so cancelling the picker changes
+  // nothing. Only the slice of the decoded PoB that's needed - not the full
+  // PathOfBuilding (raw export string, skill tree, passive nodes, ...), which
+  // would otherwise sit in state for as long as the picker stays open. The
+  // picker is open exactly when this is set.
+  const [pendingBuild, setPendingBuild] = useState<
+    | (Pick<PathOfBuilding, "items" | "itemSets"> & { skills: DetectedSkills })
+    | null
+  >(null);
 
   const [form, setForm] = useState<TeamSheetEntryUpdate>({});
 
@@ -506,6 +509,15 @@ function RouteComponent() {
     setDetectSkillsStatus(parts.join(" "));
   };
 
+  const applyDetectedBuild = (
+    skills: DetectedSkills,
+    items: Item[],
+    setIds: string[],
+  ) => {
+    applyDetectedSkills(skills);
+    detectUniquesFromItemSets(items, setIds);
+  };
+
   const handleClearBuild = () => {
     handleUniquesConfirm([]);
     handleGemsConfirm([]);
@@ -525,22 +537,20 @@ function RouteComponent() {
       // export code server-side first - those sites don't send CORS headers,
       // so the browser can't fetch them directly from here.
       const pobCode = /^https?:\/\//.test(trimmed)
-        ? await customFetch<string>(
-            `/pob-import?url=${encodeURIComponent(trimmed)}`,
-            { method: "GET" },
-          )
+        ? await importPoBFromShareLinkBase({ url: trimmed })
         : trimmed;
       const pob = await decodePoBExport(pobCode);
-      applyDetectedSkills(detectSkills(pob));
+      const skills = detectSkills(pob);
       const { items, itemSets } = pob;
       if (itemSets.length > 1) {
         // Let the user choose which item set(s) to scan instead of silently
         // assuming the one PoB has active - a build can have several (e.g.
         // a "before/after upgrade" comparison).
-        setPendingItems({ items, itemSets });
+        setPendingBuild({ items, itemSets, skills });
         return;
       }
-      detectUniquesFromItemSets(
+      applyDetectedBuild(
+        skills,
         items,
         itemSets.map((set) => set.id),
       );
@@ -1239,12 +1249,12 @@ function RouteComponent() {
         }
       />
       <ItemSetPickerModal
-        isOpen={pendingItems !== null}
-        setIsOpen={(open) => !open && setPendingItems(null)}
-        itemSets={pendingItems?.itemSets ?? []}
+        isOpen={pendingBuild !== null}
+        setIsOpen={(open) => !open && setPendingBuild(null)}
+        itemSets={pendingBuild?.itemSets ?? []}
         onConfirm={(setIds) => {
-          if (pendingItems) {
-            detectUniquesFromItemSets(pendingItems.items, setIds);
+          if (pendingBuild) {
+            applyDetectedBuild(pendingBuild.skills, pendingBuild.items, setIds);
           }
         }}
       />
